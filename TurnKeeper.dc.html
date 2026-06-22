@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:#0a0a0b;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;}
+  @keyframes warnPulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+  @keyframes rowIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes antsDash{to{stroke-dashoffset:-24;}}
+  @keyframes cellWiggle{0%{rotate:-1.8deg;}100%{rotate:1.8deg;}}
+  ::-webkit-scrollbar{width:0;height:0;}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+  input:focus{outline:none;border-color:rgba(255,255,255,0.22)!important;}
+</style>
+</helmet>
+<div data-name="stage" style="{{ stageStyle }}">
+  <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;">
+    <div data-name="phone-scale" style="transform:scale(0.94);transform-origin:center;">
+      <div data-name="phone" style="{{ phoneStyle }}">
+        <div data-name="bezel" style="position:relative;width:324px;height:664px;border-radius:56px;background:#000;padding:11px;box-shadow:0 0 0 2px #2a2a2d, 0 40px 90px -20px rgba(0,0,0,0.8), inset 0 0 0 11px #050506;">
+          <div data-name="island" style="position:absolute;top:20px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:18px;background:#000;z-index:50;box-shadow:0 0 0 1px rgba(255,255,255,0.04);"></div>
+          <div data-name="screen" style="position:relative;width:302px;height:642px;border-radius:46px;background:#000;overflow:hidden;">
+
+            <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ true }}">
+            <div data-screen-label="Setup" style="position:absolute;inset:0;overflow-y:auto;padding:62px 12px 20px;">
+              <div style="font-size:13px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px;">TurnKeeper</div>
+              <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin-bottom:18px;">New game</div>
+
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;">Time mode</div>
+              <div style="display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,0.07);box-shadow:inset 0 4px 19px rgba(255,255,255,0.04);margin-bottom:18px;">
+                <sc-for list="{{ timeModeOpts }}" as="o" hint-placeholder-count="3">
+                  <div onClick="{{ o.onClick }}" style="{{ o.style }}"><div style="font-size:1.6em;line-height:1;">{{ o.icon }}</div><div>{{ o.label }}</div></div>
+                </sc-for>
+              </div>
+
+              <sc-if value="{{ showTotal }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div onClick="{{ toggleTotal }}" style="{{ toggleTrack }}"><div style="{{ toggleKnob }}"></div></div>
+                <div style="font-size:15px;font-weight:700;color:#fff;">Total time per player</div>
+              </div>
+              <sc-if value="{{ useTotal }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:8px;margin-bottom:18px;">
+                <sc-for list="{{ totalUnits }}" as="u" hint-placeholder-count="3">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;">
+                    <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.4);">{{ u.label }}</div>
+                    <input type="number" min="0" max="{{ u.max }}" value="{{ u.val }}" onChange="{{ u.onChange }}" style="width:100%;height:54px;border-radius:14px;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.09);color:#fff;font-size:28px;font-weight:800;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;letter-spacing:-0.02em;padding:0;" />
+                  </div>
+                </sc-for>
+              </div>
+              </sc-if>
+              </sc-if>
+
+              <sc-if value="{{ notNone }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;">Per-turn timer</div>
+              <div style="display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,0.06);box-shadow:inset 0 4px 19px rgba(255,255,255,0.04);margin-bottom:14px;">
+                <sc-for list="{{ perTurnOpts }}" as="o" hint-placeholder-count="3">
+                  <div onClick="{{ o.onClick }}" style="{{ o.style }}"><div style="font-size:1.6em;line-height:1;">{{ o.icon }}</div><div>{{ o.label }}</div></div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ showPer }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <sc-for list="{{ perUnits }}" as="u" hint-placeholder-count="3">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;">
+                    <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.4);">{{ u.label }}</div>
+                    <input type="number" min="0" max="{{ u.max }}" value="{{ u.val }}" onChange="{{ u.onChange }}" style="width:100%;height:50px;border-radius:14px;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.09);color:#fff;font-size:26px;font-weight:800;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;letter-spacing:-0.02em;padding:0;" />
+                  </div>
+                </sc-for>
+              </div>
+              </sc-if>
+              <div style="font-size:13px;line-height:1.35;color:rgba(255,255,255,0.5);margin-bottom:18px;">{{ perNote }}</div>
+
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;">When time runs out</div>
+              <div style="display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,0.06);box-shadow:inset 0 4px 19px rgba(255,255,255,0.04);margin-bottom:22px;">
+                <sc-for list="{{ elapseOpts }}" as="o" hint-placeholder-count="2">
+                  <div onClick="{{ o.onClick }}" style="{{ o.style }}"><div style="font-size:1.6em;line-height:1;">{{ o.icon }}</div><div>{{ o.label }}</div></div>
+                </sc-for>
+              </div>
+              </sc-if>
+
+              <sc-if value="{{ isNone }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size:15px;line-height:1.4;color:rgba(255,255,255,0.45);margin-bottom:30px;">No clocks — TurnKeeper just tracks whose turn it is and passes around the table.</div>
+              </sc-if>
+
+              <div onClick="{{ goLobby }}" style="height:50px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#000;cursor:pointer;" style-active="transform:scale(0.98);">Create game →</div>
+            </div>
+            </sc-if>
+
+            <!-- Shared landscape layout: Lobby + Game -->
+            <sc-if value="{{ isLobbyOrGame }}" hint-placeholder-val="{{ true }}">
+            <div data-screen-label="Lobby / Game" onClick="{{ onStageTap }}" style="{{ gameStageStyle }}">
+
+              <!-- Player grid -->
+              <div style="{{ gridSectionStyle }}">
+                <sc-for list="{{ sharedGridCells }}" as="c" hint-placeholder-count="6">
+                  <div style="{{ c.boxStyle }}" data-pid="{{ c.pid }}" onPointerDown="{{ c.onPointerDown }}">
+                    <div style="{{ c.fillStyle }}"></div>
+                    <svg style="{{ c.antsSvgStyle }}" xmlns="http://www.w3.org/2000/svg"><rect style="{{ c.antsRectStyle }}" x="0" y="0" width="100%" height="100%" rx="{{ c.antsRx }}" ry="{{ c.antsRx }}" fill="none"/></svg>
+                    <div style="{{ c.badgeStyle }}">{{ c.badgeNum }}</div>
+                    <div style="{{ c.youLabelStyle }}">You</div>
+                    <div style="{{ c.timeStyle }}">{{ c.timeStr }}</div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <!-- Right column -->
+              <div style="{{ rightColStyle }}">
+
+                <!-- Lobby: small QR + code + start button -->
+                <sc-if value="{{ isLobby }}" hint-placeholder-val="{{ true }}">
+                  <div onClick="{{ toggleQrFullscreen }}" style="{{ qrMiniStyle }}">
+                    <div style="display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);width:100%;height:100%;aspect-ratio:1;">
+                      <sc-for list="{{ qrCells }}" as="c" hint-placeholder-count="441">
+                        <div style="{{ c.style }}"></div>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="{{ joinCodeStyle }}">4K2P</div>
+                  <div onClick="{{ startGame }}" style="{{ startStyle }}">{{ startLabel }}</div>
+                </sc-if>
+
+                <!-- Play/pause button - fixed position in corner -->
+                <div style="position:absolute;top:12px;right:8px;width:56px;height:56px;">
+                  <sc-if value="{{ isRunning }}" hint-placeholder-val="{{ true }}">
+                    <div onClick="{{ onPause }}" style="width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;" style-hover="background:rgba(255,255,255,0.16);">
+                      <span style="font-size:20px;line-height:1;color:rgba(255,255,255,0.85);">⏸</span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ isPausedPanel }}" hint-placeholder-val="{{ false }}">
+                    <div onClick="{{ doResume }}" style="width:56px;height:56px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;" style-hover="opacity:0.9;" style-active="transform:scale(0.93);">
+                      <span style="font-size:22px;color:#000;">▶</span>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <!-- Settings button - appears below play button when paused -->
+                <sc-if value="{{ isPausedPanel }}" hint-placeholder-val="{{ false }}">
+                  <div onClick="{{ openSettings }}" style="width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,0.11);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:68px;" style-hover="background:rgba(255,255,255,0.2);" style-active="transform:scale(0.93);">
+                    <span style="font-size:24px;color:rgba(255,255,255,0.72);">⚙</span>
+                  </div>
+                </sc-if>
+
+              </div>
+
+              <!-- Time-elapsed overlay -->
+              <sc-if value="{{ overlayShow }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;inset:0;background:rgba(0,0,0,0.64);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+                  <div style="font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.01em;">{{ overlayTitle }}</div>
+                  <div style="font-size:14px;color:rgba(255,255,255,0.6);">{{ overlaySub }}</div>
+                </div>
+              </sc-if>
+
+              <!-- QR fullscreen overlay -->
+              <sc-if value="{{ qrFullscreen }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ toggleQrFullscreen }}" style="{{ qrOverlayStyle }}">
+                  <div style="width:250px;height:250px;background:#000;padding:12px;">
+                    <div style="display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);width:100%;height:100%;">
+                      <sc-for list="{{ qrCells }}" as="c" hint-placeholder-count="441">
+                        <div style="{{ c.style }}"></div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+            </div>
+            </sc-if>
+
+            <!-- Settings screen: portrait, phone rotates back upright -->
+            <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+            <div data-screen-label="Settings" style="position:absolute;inset:0;background:#000;overflow-y:auto;padding:62px 22px 26px;">
+              <div style="font-size:13px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px;">Game</div>
+              <div style="font-size:30px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin-bottom:28px;">Timer Settings</div>
+
+              <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:10px;">Per-turn timing</div>
+              <div style="display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,0.07);box-shadow:inset 0 4px 19px rgba(255,255,255,0.04);margin-bottom:20px;">
+                <sc-for list="{{ perTurnOpts }}" as="o" hint-placeholder-count="3">
+                  <div onClick="{{ o.onClick }}" style="{{ o.style }}"><div style="font-size:1.6em;line-height:1;">{{ o.icon }}</div><div>{{ o.label }}</div></div>
+                </sc-for>
+              </div>
+
+              <sc-if value="{{ showPer }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:8px;margin-bottom:28px;">
+                <sc-for list="{{ perUnits }}" as="u" hint-placeholder-count="3">
+                  <div style="position:relative;flex:1;height:120px;border-radius:20px;background:rgba(255,255,255,0.06);overflow:hidden;box-shadow:inset 0 4px 19px rgba(255,255,255,0.04);">
+                    <div style="position:absolute;top:13px;left:15px;font-size:14px;font-weight:600;color:rgba(255,255,255,0.55);">{{ u.label }}</div>
+                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;"><span style="{{ u.numStyle }}">{{ u.val }}</span></div>
+                    <div style="position:absolute;right:6px;top:0;bottom:0;width:30px;display:flex;flex-direction:column;justify-content:center;gap:8px;">
+                      <div onClick="{{ u.up }}" style="height:26px;display:flex;align-items:center;justify-content:center;font-size:15px;color:rgba(255,255,255,0.5);cursor:pointer;" style-hover="color:#fff;">▴</div>
+                      <div onClick="{{ u.down }}" style="height:26px;display:flex;align-items:center;justify-content:center;font-size:15px;color:rgba(255,255,255,0.5);cursor:pointer;" style-hover="color:#fff;">▾</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+              </sc-if>
+
+              <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:10px;">When time runs out</div>
+              <div style="display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,0.07);box-shadow:inset 0 4px 19px rgba(255,255,255,0.04);margin-bottom:30px;">
+                <sc-for list="{{ elapseOpts }}" as="o" hint-placeholder-count="2">
+                  <div onClick="{{ o.onClick }}" style="{{ o.style }}"><div style="font-size:1.6em;line-height:1;">{{ o.icon }}</div><div>{{ o.label }}</div></div>
+                </sc-for>
+              </div>
+
+              <div onClick="{{ closeSettings }}" style="height:60px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#000;cursor:pointer;" style-active="transform:scale(0.98);">← Back to game</div>
+            </div>
+            </sc-if>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:14px;height:24px;">
+      <sc-if value="{{ isGame }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ resetAll }}" style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.45);cursor:pointer;letter-spacing:0.04em;" style-hover="color:rgba(255,255,255,0.8);">↺ New game</div>
+      </sc-if>
+      <sc-if value="{{ isGame }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size:13px;color:rgba(255,255,255,0.3);">Tap screen to pass the turn</div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:780,&quot;height&quot;:900},&quot;startPhase&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;setup&quot;,&quot;lobby&quot;,&quot;game&quot;],&quot;default&quot;:&quot;setup&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;backdrop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.COLORS={you:'#2261FF',p2:'#A825FF',p3:'#FB0660',p4:'#FFC337',p5:'#07E13E',p6:'#00DDFF'};
+    this.TXT={you:'#ffffff',p2:'#ffffff',p3:'#ffffff',p4:'#1c1400',p5:'#00170c',p6:'#001417'};
+    this.OTHERS=['p2','p3','p4','p5','p6'];
+    this.qr=this.buildQR(21);
+    this.qrCells=this.qr.map(on=>({style:{background:on?'#fff':'transparent',borderRadius:'0.5px'}}));
+    this.trickleTimers=[];
+    this.dragId=null;
+    this._dragMoved=false;
+    this._onMove=null;
+    this._onUp=null;
+    this._lastHitPid=null;
+    this._dragDx=0;this._dragDy=0;
+    this._baseX=0;this._baseY=0;
+    this._grabOffX=0;this._grabOffY=0;
+    this._lastPtrX=0;this._lastPtrY=0;
+    this.state={
+      phase:'setup',
+      timeMode:'down', useTotal:true, totH:0, totM:2, totS:0,
+      perTurn:'none', incH:0, incM:0, incS:10,
+      elapse:'loss',
+      order:['you'], activeIndex:0, running:false, secs:{}, delayLeft:0, elapsedFlag:null,
+      draggingId:null,
+      showSettings:false,
+      qrFullscreen:false,
+    };
+  }
+  componentDidMount(){
+    const sp=this.props.startPhase||'setup';
+    if(sp==='lobby'){ this.setState({phase:'lobby',order:['you'].concat(this.OTHERS.slice())}); }
+    else if(sp==='game'){ this.setState({order:['you'].concat(this.OTHERS.slice())},()=>this.startGame()); }
+  }
+  componentWillUnmount(){
+    clearInterval(this.timer);
+    this.trickleTimers.forEach(clearTimeout);
+    if(this._onMove) document.removeEventListener('pointermove',this._onMove);
+    if(this._onUp) document.removeEventListener('pointerup',this._onUp);
+  }
+
+  buildQR(size){
+    const cells=[];
+    const fin=(r,c)=>{
+      const origins=[[0,0],[0,size-7],[size-7,0]];
+      for(const o of origins){ const dr=r-o[0],dc=c-o[1];
+        if(dr>=0&&dr<7&&dc>=0&&dc<7){ const ring=(dr===0||dr===6||dc===0||dc===6); const ctr=(dr>=2&&dr<=4&&dc>=2&&dc<=4); return ring||ctr; } }
+      return null;
+    };
+    for(let r=0;r<size;r++) for(let c=0;c<size;c++){ const f=fin(r,c); cells.push(f!==null?f:(((r*c+r*7+c*5+(r%3)*(c%2))%7)<3)); }
+    return cells;
+  }
+  pad(n){ return String(n).padStart(2,'0'); }
+  cycle(){ return this.state.order; }
+  fmt(s){ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60; return h>0? h+':'+this.pad(m)+':'+this.pad(ss) : m+':'+this.pad(ss); }
+  totalSec(){ return this.state.totH*3600+this.state.totM*60+this.state.totS; }
+  incSec(){ return this.state.incH*3600+this.state.incM*60+this.state.incS; }
+  bump(field,d){ const isH=field.endsWith('H'); const max=isH?9:59; this.setState(s=>{ let v=s[field]+d; if(v<0)v=max; if(v>max)v=0; return {[field]:v}; }); }
+
+  goLobby(){ this.setState({phase:'lobby',order:['you']}); this.startTrickle(); }
+  startTrickle(){
+    this.OTHERS.forEach((id,i)=>{ const t=setTimeout(()=>{ this.setState(s=> s.order.includes(id)?{}:{order:[...s.order,id]} ); }, 850+i*1050); this.trickleTimers.push(t); });
+  }
+  startGame(){
+    const preRects={};
+    document.querySelectorAll('[data-pid]').forEach(r=>{ preRects[r.dataset.pid]=r.getBoundingClientRect(); });
+    const tot=this.totalSec(); const up=this.state.timeMode==='up'; const secs={};
+    this.cycle().forEach(id=>{ secs[id]= up?0:tot; });
+    const delay=this.state.perTurn==='delay'?this.incSec():0;
+    this.setState({phase:'game',secs,activeIndex:0,running:this.state.timeMode!=='none',delayLeft:delay,elapsedFlag:null});
+    clearInterval(this.timer); this.timer=setInterval(()=>this.tick(),1000);
+    this._doFlip(preRects);
+  }
+  resetAll(){ clearInterval(this.timer); this.trickleTimers.forEach(clearTimeout); this.trickleTimers=[]; this.setState({phase:'setup',order:['you'],activeIndex:0,running:false,secs:{},delayLeft:0,elapsedFlag:null}); }
+  toggleQrFullscreen(e){ if(e&&e.stopPropagation) e.stopPropagation(); this.setState(s=>({qrFullscreen:!s.qrFullscreen})); }
+
+  tick(){
+    const st=this.state; if(!st.running) return;
+    if(st.delayLeft>0){ this.setState(s=>({delayLeft:s.delayLeft-1})); return; }
+    const id=this.cycle()[st.activeIndex];
+    this.setState(s=>{
+      const secs={...s.secs};
+      if(s.timeMode==='up') secs[id]=(secs[id]||0)+1;
+      else if(s.timeMode==='down') secs[id]=Math.max(0,(secs[id]||0)-1);
+      let running=s.running, elapsedFlag=s.elapsedFlag;
+      if(s.timeMode==='down'&&secs[id]<=0&&!elapsedFlag){ elapsedFlag=id; if(s.elapse==='pause') running=false; }
+      return {secs,running,elapsedFlag};
+    });
+  }
+  nextTurn(){
+    this.setState(s=>{
+      const cyc=s.order; const ni=(s.activeIndex+1)%cyc.length;
+      if(s.timeMode==='none') return {activeIndex:ni};
+      const nid=cyc[ni]; const secs={...s.secs};
+      if(s.perTurn==='increment') secs[nid]=(secs[nid]||0)+this.incSec();
+      const delay=s.perTurn==='delay'?this.incSec():0;
+      return {activeIndex:ni,secs,delayLeft:delay,running:true,elapsedFlag:null};
+    });
+  }
+  onStageTap(){
+    const s=this.state;
+    if(s.phase==='lobby') return;
+    if(this._suppressNextTap){ this._suppressNextTap=false; return; }
+    if(s.timeMode==='none'){ this.nextTurn(); return; }
+    if(!s.running){
+      const preRects={};
+      document.querySelectorAll('[data-pid]').forEach(r=>{ preRects[r.dataset.pid]=r.getBoundingClientRect(); });
+      this.setState({running:true,elapsedFlag:null});
+      this._doFlip(preRects);
+      return;
+    }
+    this.nextTurn();
+  }
+  onPause(e){
+    e.stopPropagation();
+    const preRects={};
+    document.querySelectorAll('[data-pid]').forEach(r=>{ preRects[r.dataset.pid]=r.getBoundingClientRect(); });
+    this.setState(s=>({running:!s.running}));
+    this._doFlip(preRects);
+  }
+
+  _doFlip(preRects){
+    if(this._flipRaf1) cancelAnimationFrame(this._flipRaf1);
+    if(this._flipRaf2) cancelAnimationFrame(this._flipRaf2);
+    if(this._flipTimeout) clearTimeout(this._flipTimeout);
+    this._flipRaf1=requestAnimationFrame(()=>{
+      const moved=[];
+      document.querySelectorAll('[data-pid]').forEach(r=>{
+        const pid=r.dataset.pid;
+        const old=preRects[pid]; if(!old) return;
+        const nw=r.getBoundingClientRect();
+        const dx=Math.round(old.left-nw.left), dy=Math.round(old.top-nw.top);
+        if(Math.abs(dx)>0.5||Math.abs(dy)>0.5){
+          r.style.transition='transform 0s';
+          r.style.transform=(pid===this.dragId?'scale(1.06) ':'')+`translate(${dx}px,${dy}px)`;
+          moved.push(r);
+        }
+      });
+      if(!moved.length) return;
+      this._flipRaf2=requestAnimationFrame(()=>{
+        moved.forEach(r=>{
+          r.style.transition='transform 0.32s cubic-bezier(0.34,1.56,0.64,1)';
+          r.style.transform=r.dataset.pid===this.dragId?'scale(1.06)':'';
+        });
+        this._flipTimeout=setTimeout(()=>{
+          moved.forEach(r=>{ r.style.transition=''; r.style.transform=''; });
+        },380);
+      });
+    });
+  }
+
+  _computeNaturalRect(pid,order){
+    const gridEl=document.querySelector('[data-pid]')?.parentElement;
+    if(!gridEl) return null;
+    const g=gridEl.getBoundingClientRect();
+    const n=order.length;
+    const cfg=this.lobbyCfg(n);
+    const gap=12;
+    const cols=parseInt((cfg.cols.match(/repeat\((\d+)/)||[])[1]||1);
+    const rows=parseInt((cfg.rows.match(/repeat\((\d+)/)||[])[1]||1);
+    const cw=(g.width-gap*(cols-1))/cols;
+    const ch=(g.height-gap*(rows-1))/rows;
+    const idx=order.indexOf(pid);
+    if(idx<0) return null;
+    return {left:g.left+(idx%cols)*(cw+gap),top:g.top+Math.floor(idx/cols)*(ch+gap),width:cw,height:ch};
+  }
+  onDragDown(pid,e){
+    e.stopPropagation();
+    this.dragId=pid;
+    this._dragMoved=false;
+    this._lastHitPid=null;
+    this._lastPtrX=e.clientX;
+    this._lastPtrY=e.clientY;
+    const nat=this._computeNaturalRect(pid,this.state.order)||{left:e.clientX,top:e.clientY};
+    this._grabOffX=e.clientX-nat.left;
+    this._grabOffY=e.clientY-nat.top;
+    this._baseX=e.clientX;
+    this._baseY=e.clientY;
+    this._dragDx=0;
+    this._dragDy=0;
+    this.setState({draggingId:pid});
+    this._onMove=(ev)=>{this._dragMoved=true;this.onDragMove(ev);};
+    this._onUp=()=>this.onDragUp();
+    document.addEventListener('pointermove',this._onMove);
+    document.addEventListener('pointerup',this._onUp);
+  }
+  onDragMove(e){
+    if(!this.dragId) return;
+    this._lastPtrX=e.clientX;
+    this._lastPtrY=e.clientY;
+    // Move dragged element directly — no setState needed for smooth motion
+    this._dragDx=e.clientX-this._baseX;
+    this._dragDy=e.clientY-this._baseY;
+    const el=document.querySelector('[data-pid="'+this.dragId+'"]');
+    if(el) el.style.transform=`translate(${this._dragDx}px,${this._dragDy}px) scale(1.08)`;
+    // Check if hovering over a new cell
+    const cells=[...document.querySelectorAll('[data-pid]')];
+    const hit=cells.find(r=>{
+      if(r.dataset.pid===this.dragId) return false;
+      const b=r.getBoundingClientRect();
+      return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;
+    });
+    if(hit&&hit.dataset.pid!==this._lastHitPid){
+      this._lastHitPid=hit.dataset.pid;
+      const newOrder=this.state.order.slice();
+      const i=newOrder.indexOf(this.dragId),j=newOrder.indexOf(hit.dataset.pid);
+      if(i<0||j<0) return;
+      newOrder.splice(i,1);newOrder.splice(j,0,this.dragId);
+      // Recalibrate base so block stays under pointer after grid shift
+      const newNat=this._computeNaturalRect(this.dragId,newOrder);
+      if(newNat){
+        this._baseX=this._grabOffX+newNat.left;
+        this._baseY=this._grabOffY+newNat.top;
+        this._dragDx=e.clientX-this._baseX;
+        this._dragDy=e.clientY-this._baseY;
+        if(el) el.style.transform=`translate(${this._dragDx}px,${this._dragDy}px) scale(1.08)`;
+      }
+      // Capture preRects of other cells for FLIP
+      const preRects={};
+      cells.forEach(r=>{if(r.dataset.pid!==this.dragId) preRects[r.dataset.pid]=r.getBoundingClientRect();});
+      this.setState({order:newOrder});
+      setTimeout(()=>this._doFlipOthers(preRects),0);
+    }
+  }
+  _doFlipOthers(preRects){
+    requestAnimationFrame(()=>{
+      const moved=[];
+      document.querySelectorAll('[data-pid]').forEach(r=>{
+        if(r.dataset.pid===this.dragId) return;
+        const old=preRects[r.dataset.pid];if(!old) return;
+        const nw=r.getBoundingClientRect();
+        const dx=Math.round(old.left-nw.left),dy=Math.round(old.top-nw.top);
+        if(Math.abs(dx)>0.5||Math.abs(dy)>0.5){
+          r.style.transition='transform 0s';
+          r.style.transform=`translate(${dx}px,${dy}px)`;
+          moved.push(r);
+        }
+      });
+      if(!moved.length) return;
+      requestAnimationFrame(()=>{
+        moved.forEach(r=>{
+          r.style.transition='transform 0.28s cubic-bezier(0.34,1.56,0.64,1)';
+          r.style.transform='';
+        });
+        setTimeout(()=>{moved.forEach(r=>{r.style.transition='';});},320);
+      });
+    });
+  }
+  onDragUp(){
+    if(this._dragMoved) this._suppressNextTap=true;
+    // Snap dragged element back to natural position
+    const el=document.querySelector('[data-pid="'+this.dragId+'"]');
+    if(el){
+      el.style.transition='transform 0.32s cubic-bezier(0.34,1.56,0.64,1)';
+      el.style.transform='';
+      setTimeout(()=>{if(el){el.style.transition='';el.style.transform='';}},360);
+    }
+    this.dragId=null;
+    this._dragMoved=false;
+    this._lastHitPid=null;
+    this._dragDx=0;this._dragDy=0;
+    this.setState({draggingId:null});
+    if(this._onMove) document.removeEventListener('pointermove',this._onMove);
+    if(this._onUp) document.removeEventListener('pointerup',this._onUp);
+    this._onMove=null;this._onUp=null;
+  }
+
+  gridConfig(n){
+    n=Math.max(1,Math.min(6,n));
+    const c3r2={cols:'repeat(3,1fr)',rows:'repeat(2,1fr)'};
+    const c3r3={cols:'repeat(3,1fr)',rows:'repeat(3,1fr)'};
+    if(n<=1) return {...c3r2,areas:['1/1/3/4']};
+    if(n===2) return {...c3r2,areas:['1/1/3/3','1/3/3/4']};
+    if(n===3) return {...c3r2,areas:['1/1/3/3','1/3/2/4','2/3/3/4']};
+    if(n===4) return {...c3r3,areas:['1/1/3/3','1/3/2/4','2/3/3/4','3/1/4/4']};
+    if(n===5) return {...c3r3,areas:['1/1/3/3','1/3/2/4','2/3/3/4','3/3/4/4','3/1/4/3']};
+    return {...c3r3,areas:['1/1/3/3','1/3/2/4','2/3/3/4','3/3/4/4','3/2/4/3','3/1/4/2']};
+  }
+  lobbyCfg(n){
+    n=Math.max(1,Math.min(6,n));
+    if(n===1) return {cols:'1fr',rows:'1fr'};
+    if(n===2) return {cols:'repeat(2,1fr)',rows:'1fr'};
+    if(n===3) return {cols:'repeat(3,1fr)',rows:'1fr'};
+    if(n===4) return {cols:'repeat(2,1fr)',rows:'repeat(2,1fr)'};
+    return {cols:'repeat(3,1fr)',rows:'repeat(2,1fr)'}; // 5 or 6
+  }
+  segStyle(active,small){ return {flex:1,height:small?50:56,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px',borderRadius:14,fontSize:small?12:13,fontWeight:600,whiteSpace:'nowrap',color:'#fff',cursor:'pointer',userSelect:'none',background:active?'rgba(255,255,255,0.15)':'transparent',boxShadow:active?'inset 0 2px 8px rgba(255,255,255,0.06)':'none',transition:'background .15s'}; }
+  numStyle(val){ const dim=val==='00'; return {fontFamily:'-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif',fontSize:'54px',fontWeight:800,letterSpacing:'-0.02em',fontVariantNumeric:'tabular-nums',color:dim?'rgba(255,255,255,0.32)':'#fff'}; }
+
+  renderVals(){
+    const s=this.state;
+    const isNone=s.timeMode==='none';
+    const isUp=s.timeMode==='up';
+    const numFam='-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif';
+    const isPaused=!s.running&&s.timeMode!=='none'&&!s.elapsedFlag&&s.phase==='game';
+    const isExpanded=s.phase==='lobby'||isPaused;
+
+    const v={
+      stageStyle:{minHeight:'100vh',width:'100%',display:'flex',alignItems:'center',justifyContent:'center',padding:'40px 20px',boxSizing:'border-box',background:(this.props.backdrop==='light')?'radial-gradient(circle at 50% 30%,#f2f0ea,#d9d6cd)':'radial-gradient(circle at 50% 25%,#19191c,#0a0a0b 70%)'},
+      phoneStyle:{transform:((s.phase==='lobby'||s.phase==='game')&&!s.showSettings)?'rotate(90deg)':'rotate(0deg)',transition:'transform 0.85s cubic-bezier(0.7,0,0.2,1)'},
+      isSetup:s.phase==='setup', isLobby:s.phase==='lobby', isLobbyOrGame:s.phase==='lobby'||s.phase==='game', isGame:s.phase==='game',
+      isNone:isNone, notNone:!isNone&&!isUp,
+      useTotal:s.useTotal, showTotal:!isNone&&!isUp,
+    };
+
+    // Setup: segmented controls
+    const mk=(arr,cur,fn,small)=>arr.map(o=>({label:o.label,icon:o.icon,onClick:()=>fn(o.key),style:this.segStyle(cur===o.key,small)}));
+    v.timeModeOpts=mk([{key:'down',label:'Count down',icon:'↓'},{key:'up',label:'Count up',icon:'↑'},{key:'none',label:'No time',icon:'∞'}],s.timeMode,k=>this.setState({timeMode:k}),false);
+    v.perTurnOpts=mk([{key:'none',label:'None',icon:'—'},{key:'increment',label:'Increment',icon:'+'},{key:'delay',label:'Delay',icon:'~'}],s.perTurn,k=>this.setState({perTurn:k}),true);
+    v.elapseOpts=mk([{key:'loss',label:'Game loss',icon:'✕'},{key:'pause',label:'Pause + alert',icon:'⏸'}],s.elapse,k=>this.setState({elapse:k}),true);
+    v.toggleTotal=()=>this.setState(st=>({useTotal:!st.useTotal}));
+    v.toggleTrack={width:'52px',height:'31px',borderRadius:'999px',position:'relative',cursor:'pointer',flex:'none',transition:'background .2s',background:s.useTotal?'rgba(255,255,255,0.92)':'rgba(255,255,255,0.18)'};
+    v.toggleKnob={position:'absolute',top:'3px',left:s.useTotal?'24px':'3px',width:'25px',height:'25px',borderRadius:'999px',background:s.useTotal?'#000':'#fff',transition:'left .2s'};
+    const unit=(label,field,val,big)=>{const mx=field.endsWith('H')?9:59;return{label,val,numStyle:this.numStyle(val),up:()=>this.bump(field,1),down:()=>this.bump(field,-1),max:String(mx),onChange:(e)=>{const n=parseInt(e.target.value,10);this.setState({[field]:isNaN(n)?0:Math.max(0,Math.min(mx,n))});}};};
+    v.totalUnits=[unit('Hours','totH',this.pad(s.totH)),unit('Minutes','totM',this.pad(s.totM)),unit('Seconds','totS',this.pad(s.totS))];
+    v.perUnits=[unit('Hours','incH',this.pad(s.incH)),unit('Minutes','incM',this.pad(s.incM)),unit('Seconds','incS',this.pad(s.incS))];
+    v.showPer=s.perTurn!=='none';
+    v.perNote=s.perTurn==='increment'?"Time added to a player’s clock at the start of their turn — beat it and your bank grows.":s.perTurn==='delay'?"A grace period each turn before the main clock starts counting down.":"Pick how each turn is timed.";
+    v.goLobby=()=>this.goLobby();
+
+    // Shared grid container styles
+    const cyc=this.cycle(); // s.order (now includes 'you')
+    const n=cyc.length;
+    const showAnts=s.phase==='lobby'||isPaused;
+    const activeCfg=showAnts?this.lobbyCfg(n):this.gridConfig(n);
+    v.gameStageStyle={position:'absolute',left:'50%',top:'50%',width:'642px',height:'302px',transform:'translate(-50%,-50%) rotate(-90deg)',transformOrigin:'center',padding:'16px 44px 16px 16px',boxSizing:'border-box',background:isExpanded?'#1a1a1a':'#000',transition:'background 0.4s',cursor:s.phase==='game'?'pointer':'default',pointerEvents:'auto',display:'flex',flexDirection:'row',gap:'0'};
+    v.gridSectionStyle={flex:1,display:'grid',gridTemplateColumns:activeCfg.cols,gridTemplateRows:activeCfg.rows,gap:showAnts?'12px':'10px',minWidth:0};
+    v.rightColStyle={position:'relative',flexShrink:0,width:isExpanded?'104px':'72px',transition:'width 0.45s cubic-bezier(0.4,0,0.2,1)',display:'flex',flexDirection:'column',alignItems:'flex-end',justifyContent:'flex-start',gap:'12px',overflow:'visible',paddingTop:'12px',paddingRight:'8px'};
+
+    // Lobby right column
+    v.qrCells=this.qrCells;
+    v.qrMiniStyle={width:'80px',height:'80px',borderRadius:'14px',background:'#000',padding:'8px',flexShrink:0,cursor:'pointer'};
+    v.qrFullscreen=s.qrFullscreen;
+    v.qrOverlayStyle={position:'absolute',inset:0,background:'#000',zIndex:50,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'};
+    v.toggleQrFullscreen=(e)=>this.toggleQrFullscreen(e);
+    v.joinCodeStyle={fontSize:'12px',fontWeight:700,letterSpacing:'0.18em',color:'rgba(255,255,255,0.45)',fontFamily:'monospace'};
+    // canStart requires at least 2 players (order includes 'you', so length>=2 means 1 other)
+    const canStart=s.order.length>=2;
+    v.startLabel=canStart?'▶ Start':'Need 2+';
+    v.startStyle={width:'88px',height:'44px',borderRadius:'16px',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',fontWeight:700,transition:'opacity .2s',cursor:canStart?'pointer':'default',background:canStart?'#fff':'rgba(255,255,255,0.1)',color:canStart?'#000':'rgba(255,255,255,0.4)'};
+    v.startGame=()=>{ if(canStart) this.startGame(); };
+
+    // Shared player grid cells
+    const activeId=cyc[s.activeIndex];
+    const isLobbyState=s.phase==='lobby';
+    const canDrag=isLobbyState||isPaused;
+    // In game running state: rotate display so 'you' is always at position 0 (big cell).
+    // s.order / activeIndex are untouched — only the visual arrangement shifts.
+    const youIdx=cyc.indexOf('you');
+    const displayOrder=(!showAnts&&youIdx>0)?[...cyc.slice(youIdx),...cyc.slice(0,youIdx)]:cyc;
+    // Uniform font size in lobby/paused based on player count
+    const lobbyFontSize=n<=3?'40px':'26px';
+
+    v.sharedGridCells=displayOrder.map((pid,i)=>{
+      const big=i===0&&!showAnts; // hero cell only in game running state
+      const isYou=pid==='you';
+      const act=pid===activeId&&s.phase==='game';
+      const out=s.elapsedFlag===pid&&s.elapse==='loss'&&(s.secs[pid]||0)<=0&&s.timeMode==='down';
+      const clr=this.COLORS[pid];
+      const isDragging=s.draggingId===pid;
+      const draggable=canDrag;
+      const area=showAnts?'auto':(activeCfg.areas[i]||'auto');
+      const rx=showAnts?'20px':(big?'40px':'24px');
+
+      const wigglePhases=[0,-0.07,-0.13,-0.04,-0.18,-0.09];
+      const wiggleAnim=(canDrag&&!isDragging)?`cellWiggle 0.35s ease-in-out ${wigglePhases[i%6]}s infinite alternate`:'none';
+      const boxStyle=showAnts?{
+        gridArea:area,borderRadius:rx,
+        display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px',
+        position:'relative',background:'transparent',
+        opacity:isDragging?0.22:(out?0.32:1),
+        cursor:isDragging?'grabbing':(draggable?'grab':'default'),
+        transform:isDragging?`translate(${this._dragDx}px,${this._dragDy}px) scale(1.08)`:'',
+        zIndex:isDragging?10:'auto',
+        userSelect:'none',touchAction:'none',
+        animation:wiggleAnim,
+      }:{
+        gridArea:area,borderRadius:rx,
+        display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'5px',
+        position:'relative',
+        transition:'background .25s,box-shadow .25s,opacity .25s',opacity:out?0.32:1,
+        background:act?clr:'transparent',
+        boxShadow:act?'none':'inset 0 0 0 '+(big?6:5)+'px '+clr,
+      };
+      const fillStyle={position:'absolute',top:'8px',left:'8px',right:'8px',bottom:'8px',borderRadius:showAnts?'14px':(big?'32px':'16px'),background:(showAnts&&act)?clr:'transparent',pointerEvents:'none'};
+      const antsSvgStyle={position:'absolute',top:0,left:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'visible',display:showAnts?'block':'none'};
+      const antsRectStyle={stroke:clr,strokeWidth:'2.5',strokeDasharray:'8 16',strokeLinecap:'round',animation:showAnts?'antsDash 2.5s linear infinite':'none'};
+      const antsRx=rx.replace('px','');
+      const youLabelStyle={position:'relative',fontSize:'13px',fontWeight:700,letterSpacing:'0.08em',textTransform:'uppercase',color:'rgba(255,255,255,0.65)',pointerEvents:'none',display:(showAnts&&isYou)?'block':'none'};
+      const timeSize=showAnts?lobbyFontSize:(act?(big?'110px':'46px'):(big?'86px':'40px'));
+      const timeStyle={fontFamily:numFam,fontSize:timeSize,fontWeight:800,letterSpacing:'-0.03em',fontVariantNumeric:'tabular-nums',lineHeight:1,color:act?this.TXT[pid]:clr,position:'relative',transition:'font-size 0.4s cubic-bezier(0.34,1.56,0.64,1)'};
+      // In lobby secs hasn't been set yet — show configured starting time
+      const timeStr=isNone?'—':(isLobbyState?this.fmt(this.totalSec()):this.fmt(s.secs[pid]||0));
+
+      const badgeNum=String(i+1);
+      const badgeStyle={
+        position:'absolute',top:'6px',right:'8px',
+        width:'18px',height:'18px',borderRadius:'50%',
+        background:'rgba(0,0,0,0.38)',backdropFilter:'blur(4px)',
+        color:'rgba(255,255,255,0.82)',fontSize:'10px',fontWeight:700,
+        display:showAnts?'flex':'none',alignItems:'center',justifyContent:'center',
+        pointerEvents:'none',userSelect:'none',zIndex:2,
+      };
+
+      return {
+        pid, area,
+        boxStyle,fillStyle,antsSvgStyle,antsRectStyle,antsRx,
+        youLabelStyle,timeStyle,timeStr,
+        badgeNum,badgeStyle,
+        onPointerDown:(e)=>{ if(draggable){ e.stopPropagation(); this.onDragDown(pid,e); } },
+      };
+    });
+
+    v.isRunning=s.running;
+    v.isPausedPanel=isPaused;
+    v.onStageTap=()=>this.onStageTap();
+    v.onPause=(e)=>this.onPause(e);
+    v.resetAll=()=>this.resetAll();
+    v.isSettings=s.phase==='game'&&!!s.showSettings;
+    v.overlayShow=!!s.elapsedFlag&&s.phase==='game';
+    v.overlayTitle="Time’s up";
+    v.overlaySub=s.elapse==='pause'?'Tap anywhere to continue':'That player is out';
+    v.openSettings=(e)=>{e.stopPropagation();this.setState({showSettings:true});};
+    v.closeSettings=()=>this.setState({showSettings:false});
+    v.doResume=(e)=>{e.stopPropagation();this.setState({running:true,showSettings:false});};
+    return v;
+  }
+}
+</script>
+</body>
+</html>

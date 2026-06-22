@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "TurnKeeper",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "3335"],
+      "port": 3335
+    }
+  ]
+}
